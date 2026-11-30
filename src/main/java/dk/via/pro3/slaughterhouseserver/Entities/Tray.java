@@ -2,8 +2,11 @@ package dk.via.pro3.slaughterhouseserver.Entities;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
@@ -20,6 +23,11 @@ public class Tray
 
   @Column(name = "max_weight_capacity")
   private int maxWeightCapacity;
+
+  // A tray only ever holds one type of part (assignment, station 2)
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "part_type_id")
+  private PartType partType;
 
   @OneToMany(mappedBy = "tray")
   private List<Part> parts = new ArrayList<>();
@@ -75,5 +83,15 @@ public class Tray
   public void setTrayId(int trayId)
   {
     this.trayId = trayId;
+  }
+
+  public PartType getPartType()
+  {
+    return partType;
+  }
+
+  public void setPartType(PartType partType)
+  {
+    this.partType = partType;
   }
 }

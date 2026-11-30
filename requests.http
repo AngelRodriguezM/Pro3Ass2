@@ -1,0 +1,48 @@
+### Manual end-to-end test (IntelliJ HTTP client, or copy into Postman)
+### Start: central server on 8080, station-app with profiles station1 (8081), station2 (8082), station3 (8083).
+### Reference data (supplier 1, part types 1-2, product types 10-11) must exist in the central DB.
+
+### Station 1 - register an arriving animal (works even if the central server is down)
+POST http://localhost:8081/animals
+Content-Type: application/json
+
+{ "id": 7, "weight": 110000, "supplierId": 1 }
+
+### Station 1 - what has not reached the central server yet?
+GET http://localhost:8081/sync
+
+### Station 2 - take a tray into use for part type 1
+POST http://localhost:8082/trays
+Content-Type: application/json
+
+{ "trayId": 100, "partTypeId": 1, "maxWeightCapacity": 50000 }
+
+### Station 2 - register a part cut from animal 7
+POST http://localhost:8082/parts
+Content-Type: application/json
+
+{ "partId": 1, "animalId": 7, "partTypeId": 1, "trayId": 100, "weight": 8000 }
+
+### Station 2 - tray is full -> 400
+POST http://localhost:8082/parts
+Content-Type: application/json
+
+{ "partId": 2, "animalId": 7, "partTypeId": 1, "trayId": 100, "weight": 999999 }
+
+### Station 3 - pack a product from tray 100
+POST http://localhost:8083/products
+Content-Type: application/json
+
+{ "productId": 500, "productTypeId": 10, "trayIds": [100] }
+
+### Station 3 - push to central now instead of waiting for the next sync round
+POST http://localhost:8083/sync/now
+
+### Central - recall: which products may contain parts of animal 7? (external portal)
+GET http://localhost:8080/recall/animals/7
+
+### Central - which animals are in product 500?
+GET http://localhost:8080/recall/products/500/animals
+
+### Central - Part 3 animal registration API (unchanged)
+GET http://localhost:8080/animals/date/2026-11-30
